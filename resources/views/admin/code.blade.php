@@ -16,8 +16,8 @@
     </dl>
     @if($code->sale)
         <div class="mt-7 border-t border-slate-100 pt-5">
-            <p class="text-sm text-slate-600">L’ETU est masqué dans cette fiche. Sa révélation exige les cinq mots de passe configurés.</p>
-            <form method="post" action="{{ route('admin.revelation.request', $code->sale) }}" class="mt-3" onsubmit="return confirm('Démarrer une nouvelle révélation nécessitant les cinq secrets ?')">@csrf<button class="rounded-lg bg-amber-500 px-4 py-3 font-bold text-white hover:bg-amber-600">Demander la révélation de l’ETU</button></form>
+            <p class="text-sm text-slate-600">L’ETU est masqué dans cette fiche. Sa révélation exige les trois mots de passe configurés.</p>
+            <form method="post" action="{{ route('admin.revelation.request', $code->sale) }}" class="mt-3" onsubmit="return confirm('Démarrer une nouvelle révélation nécessitant les trois secrets ?')">@csrf<button class="rounded-lg bg-amber-500 px-4 py-3 font-bold text-white hover:bg-amber-600">Demander la révélation de l’ETU</button></form>
         </div>
     @endif
     @if($code->status !== 'revoked')

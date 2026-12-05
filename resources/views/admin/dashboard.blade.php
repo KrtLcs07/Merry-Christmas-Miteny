@@ -6,7 +6,7 @@
     <a href="{{ route('admin.codes') }}" class="rounded-xl bg-indigo-600 px-5 py-3 font-bold text-white hover:bg-indigo-700">Gérer les codes</a>
 </div>
 @if(!$securityConfigured)
-    <a href="{{ route('admin.security') }}" class="mt-6 block rounded-xl border border-amber-300 bg-amber-50 p-4 font-semibold text-amber-900">Configuration requise : définissez les cinq mots de passe de sécurité.</a>
+    <a href="{{ route('admin.security') }}" class="mt-6 block rounded-xl border border-amber-300 bg-amber-50 p-4 font-semibold text-amber-900">Configuration requise : définissez les trois mots de passe de sécurité.</a>
 @endif
 <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     @foreach([['Utilisateurs', $usersCount], ['Codes générés', $codesCount], ['Codes disponibles', $availableCount], ['Codes vendus', $soldCount], ['Codes révoqués', $revokedCount], ['Ventes aujourd’hui', $todaySales]] as [$label, $value])

@@ -28,18 +28,18 @@ class RevelationTest extends TestCase
         ]);
     }
 
-    public function test_etu_is_returned_only_after_all_five_secrets_are_validated(): void
+    public function test_etu_is_returned_only_after_all_three_secrets_are_validated(): void
     {
         [$admin, $revelation, $secrets] = $this->configuredRevelation();
         $this->actingAs($admin);
 
-        foreach (array_slice($secrets, 0, 4) as $secret) {
+        foreach (array_slice($secrets, 0, 2) as $secret) {
             $response = $this->post(route('admin.revelation.validate', $revelation), ['password' => $secret]);
             $response->assertRedirect(route('admin.revelation', $revelation));
             $response->assertDontSee('ETU-PRIVATE-123');
         }
 
-        $response = $this->post(route('admin.revelation.validate', $revelation), ['password' => $secrets[4]]);
+        $response = $this->post(route('admin.revelation.validate', $revelation), ['password' => $secrets[2]]);
 
         $response->assertOk();
         $response->assertSee('ETU-PRIVATE-123');
@@ -105,7 +105,7 @@ class RevelationTest extends TestCase
             'expires_at' => now()->addMinutes(10),
         ]);
         $secrets = [];
-        foreach (range(1, 5) as $slot) {
+        foreach (range(1, 3) as $slot) {
             $secret = 'DistinctTestSecret-'.$slot;
             $secrets[] = $secret;
             SecurityPassword::create([

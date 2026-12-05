@@ -1,6 +1,6 @@
 # QR Campus
 
-Application web Laravel destinée à générer des QR Codes uniques, enregistrer les ventes par des vendeurs et protéger l’ETU associé. L’ETU est chiffré avec libsodium et ne peut être révélé qu’après validation successive des cinq mots de passe configurés.
+Application web Laravel destinée à générer des QR Codes uniques, enregistrer les ventes par des vendeurs et protéger l’ETU associé. L’ETU est chiffré avec libsodium et ne peut être révélé qu’après validation successive des trois mots de passe configurés.
 
 ## Stack
 
@@ -49,7 +49,7 @@ php artisan migrate
 php artisan app:create-admin
 ```
 
-La création du premier administrateur est interactive; aucun mot de passe n’est prédéfini. Connectez-vous, ouvrez **Sécurité** et configurez les cinq secrets distincts avant toute révélation.
+La création du premier administrateur est interactive; aucun mot de passe n’est prédéfini. Connectez-vous, ouvrez **Sécurité** et configurez les trois secrets distincts avant toute révélation.
 
 5. Compiler les ressources et démarrer :
 
@@ -81,8 +81,8 @@ Utiliser `APP_DEBUG=false`, des cookies sécurisés et HTTPS en production. Sauv
 - Les QR contiennent un token aléatoire; seul son HMAC est utilisé pour la recherche et sa version chiffrée est conservée pour permettre un nouveau téléchargement.
 - Un vendeur scanne le QR, saisit l’ETU et confirme la vente. La transaction et les contraintes SQL empêchent une seconde vente. Les vendeurs ne voient que leurs propres ventes, sans ETU.
 - L’administrateur peut révoquer un code et consulter son historique. L’ETU n’apparaît pas sur les listes ou fiches.
-- Une révélation crée une demande à usage unique et à durée limitée. Chaque mauvais mot de passe bloque la demande. Les cinq mots de passe sont hachés avec Argon2id et ne sont jamais journalisés.
-- Les cinq secrets établissent la connaissance de cinq secrets distincts, pas la présence ou l’identité effective de cinq personnes.
+- Une révélation crée une demande à usage unique et à durée limitée. Chaque mauvais mot de passe bloque la demande. Les trois mots de passe sont hachés avec Argon2id et ne sont jamais journalisés.
+- Les trois secrets établissent la connaissance de trois secrets distincts, pas la présence ou l’identité effective de trois personnes.
 
 ## Tests
 
@@ -112,4 +112,4 @@ Ne pas committer le fichier `.env`, les exports SQL, les ZIP de QR ou les sauveg
 - Aucun seeder ne crée de compte ou de donnée de démonstration.
 - Ne jamais effacer les clés pour « réinitialiser » l’application. Les rotations cryptographiques doivent être faites par une procédure de migration testée.
 
-Les comptes et secrets de sécurité peuvent être remplacés depuis les interfaces administrateur; toute modification des cinq secrets est journalisée. Les mots de passe existants ne sont jamais consultables.
+Les comptes et secrets de sécurité peuvent être remplacés depuis les interfaces administrateur; toute modification des trois secrets est journalisée. Les mots de passe existants ne sont jamais consultables.

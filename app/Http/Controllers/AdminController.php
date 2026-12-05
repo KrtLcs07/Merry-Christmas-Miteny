@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Code;
 use App\Models\CodeBatch;
 use App\Models\GenerationPreview;
+use App\Models\RevelationRequest;
 use App\Models\Sale;
 use App\Models\SecurityPassword;
 use App\Models\User;
@@ -57,7 +58,7 @@ class AdminController extends Controller
             'maximumDailySales' => max(1, $weeklySales->max('count')),
             'recentSales' => Sale::with(['code', 'seller'])->latest('sold_at')->limit(8)->get(),
             'recentActivity' => AuditLog::with('user')->latest('created_at')->limit(8)->get(),
-            'securityConfigured' => SecurityPassword::count() === 5,
+            'securityConfigured' => SecurityPassword::count() === 3,
         ]);
     }
 
@@ -273,7 +274,7 @@ class AdminController extends Controller
     {
         return view('admin.security', [
             'passwords' => SecurityPassword::orderBy('slot_number')->get(),
-            'configured' => SecurityPassword::count() === 5,
+            'configured' => SecurityPassword::count() === 3,
         ]);
     }
 
@@ -282,7 +283,7 @@ class AdminController extends Controller
         $validator = Validator::make($request->all(), [
             'current_password' => ['required', 'current_password'],
             'confirm_replacement' => ['accepted'],
-            'slots' => ['required', 'array', 'size:5'],
+            'slots' => ['required', 'array', 'size:3'],
             'slots.*.label' => ['required', 'string', 'max:100'],
             'slots.*.password' => ['required', 'string', 'min:12', 'max:255'],
             'slots.*.confirmation' => ['required', 'string', 'max:255'],
@@ -307,11 +308,12 @@ class AdminController extends Controller
         if ($validator->fails()) {
             return back()->withErrors($validator);
         }
+
         $data = $validator->validated();
         $slots = array_values($data['slots']);
         $secrets = array_column($slots, 'password');
-        if (count(array_unique($secrets)) !== 5) {
-            return back()->withErrors(['slots' => 'Les cinq mots de passe doivent être distincts.']);
+        if (count(array_unique($secrets)) !== 3) {
+            return back()->withErrors(['slots' => 'Les trois mots de passe doivent être distincts.']);
         }
 
         DB::transaction(function () use ($slots) {
@@ -325,10 +327,12 @@ class AdminController extends Controller
                     ],
                 );
             }
+            SecurityPassword::where('slot_number', '>', 3)->delete();
+            RevelationRequest::where('status', 'pending')->update(['status' => 'cancelled']);
         });
         $this->audit->record($request, 'security_passwords_replaced', 'security_passwords');
 
-        return redirect()->route('admin.security')->with('success', 'Les cinq secrets de sécurité ont été configurés.');
+        return redirect()->route('admin.security')->with('success', 'Les trois secrets de sécurité ont été configurés.');
     }
 
     public function scanPage(): View

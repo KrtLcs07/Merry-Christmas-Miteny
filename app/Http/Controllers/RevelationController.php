@@ -25,7 +25,7 @@ class RevelationController extends Controller
 
     public function request(Request $request, Sale $sale): RedirectResponse
     {
-        abort_unless(SecurityPassword::count() === 5, 422, 'Les cinq mots de passe de sécurité doivent d’abord être configurés.');
+        abort_unless(SecurityPassword::count() === 3, 422, 'Les trois mots de passe de sécurité doivent d’abord être configurés.');
 
         $revelation = RevelationRequest::create([
             'sale_id' => $sale->id,
@@ -51,7 +51,7 @@ class RevelationController extends Controller
         }
 
         $nextSlot = $revelation->approvals()->where('status', 'approved')->count() + 1;
-        if ($nextSlot > 5) {
+        if ($nextSlot > 3) {
             return redirect()->route('admin.code', $revelation->sale->code_id);
         }
 
@@ -110,7 +110,7 @@ class RevelationController extends Controller
                 'validated_at' => now(),
             ]);
 
-            if ($slotNumber < 5) {
+            if ($slotNumber < 3) {
                 return ['state' => 'accepted', 'slot' => $slotNumber];
             }
 
